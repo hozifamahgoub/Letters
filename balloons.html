@@ -50,9 +50,10 @@ body{font-family:'Noto Naskh Arabic','Traditional Arabic',Tahoma,serif;color:var
 <div id="hud"><button class="pill" id="say" aria-label="اسمع الصوت">🔊 اسمع</button><div id="stars"></div><button class="pill" id="recb">🎙️</button></div>
 <div id="toast"></div>
 <div id="ola"><h1>بالونات الحروف 🎈</h1><p>اسمع الصوت، وفرقع البالون الصح</p><button class="pill" id="go">ابدأ</button><button class="pill" id="rec2">🎙️ سجّل صوتك</button></div>
-<div id="rp" hidden><div><b>دوس على حرف وقول صوته</b><div id="rg"></div><div id="rm"></div><button class="pill" id="rx">تمام</button></div></div>
+<div id="rp" hidden><div><b>دوس على حرف وقول صوته</b><div id="rg"></div><div id="rm"></div><button class="pill" id="rexp">📤 تصدير</button> <button class="pill" id="rx">تمام</button></div></div>
 <div class="by">Mr/ Hozifa Mahgoub</div>
 <script>
+function exportRec(){try{const r=JSON.parse(localStorage.getItem("rec")||"{}");if(!Object.keys(r).length){alert("سجّل الحروف الأول");return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(r)],{type:"application/json"}));a.download="rec.json";document.body.appendChild(a);a.click();a.remove()}catch(e){alert("حصل خطأ في التصدير")}}
 const L=["أَ","بَ","تَ","ثَ","جَ","حَ","خَ"],COLS=["#ff5d73","#ffa62b","#2fb98f","#4f7bff","#a65cff","#ff6fb5"];
 let rec={};try{rec=JSON.parse(localStorage.getItem("rec")||"{}")}catch(e){}
 let score=0,target,rid=0,live=false;
@@ -75,7 +76,7 @@ function hit(b,l,id){if(id!==rid)return;
 $("go").onclick=()=>{$("ola").hidden=true;live=true;score=0;$("stars").textContent="";round()};
 $("say").onclick=()=>target&&speak(target);
 function openRec(){$("rp").hidden=false;live=false;rid++;$("rm").textContent=""}
-$("recb").onclick=openRec;$("rec2").onclick=openRec;
+$("recb").onclick=openRec;$("rec2").onclick=openRec;$("rexp").onclick=exportRec;
 $("rx").onclick=()=>{$("rp").hidden=true;if(!$("ola").hidden)return;live=true;round(true)};
 L.forEach(l=>{const b=document.createElement("button");b.textContent=l;if(rec[l])b.className="done";b.onclick=()=>record(l,b);$("rg").appendChild(b)});
 async function record(l,b){$("rm").textContent="قول الحرف دلوقتي...";try{const s=await navigator.mediaDevices.getUserMedia({audio:true});const r=new MediaRecorder(s),ch=[];r.ondataavailable=e=>ch.push(e.data);

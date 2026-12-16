@@ -32,7 +32,7 @@ h1{font-size:1.6rem;margin:8px 0}
 </head>
 <body>
 <h1>لعبة صوت الحرف</h1>
-<div class="tabs"><button id="t1" class="on">اسمع</button><button id="t2">العب</button><button id="t3">🎙️ سجّل صوتك</button></div>
+<div class="tabs"><button id="t1" class="on">اسمع</button><button id="t2">العب</button><button id="t3">🎙️ سجّل صوتك</button><button id="t4">📤 تصدير</button></div>
 <div id="play" hidden>
   <button class="say" id="say">🔊 اسمع الصوت</button>
   <div class="msg" id="msg"></div>
@@ -42,6 +42,7 @@ h1{font-size:1.6rem;margin:8px 0}
 <p class="note">لو مفيش صوت، ارفع صوت الموبايل (وشغّل الجرس مش صامت). الأفضل تسجل صوتك لكل حرف من زرار 🎙️، وبعدها اللعبة تشغل صوتك.</p>
 <div class="by">Mr/ Hozifa Mahgoub</div>
 <script>
+function exportRec(){try{const r=JSON.parse(localStorage.getItem("rec")||"{}");if(!Object.keys(r).length){alert("سجّل الحروف الأول");return}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(r)],{type:"application/json"}));a.download="rec.json";document.body.appendChild(a);a.click();a.remove()}catch(e){alert("حصل خطأ في التصدير")}}
 const LET=["أَ","بَ","تَ","ثَ","جَ","حَ","خَ"];
 const COL=["--c1","--c2","--c3","--c4"];
 let mode="listen",target=null,score=0,busy=false;
@@ -63,7 +64,7 @@ function pick(l,b){
   else{b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");msg.textContent="جرّب تاني";setTimeout(()=>speak(target),500)}
 }
 function set(m){mode=m;t1.classList.toggle("on",m==="listen");t2.classList.toggle("on",m==="play");t3.classList.toggle("on",m==="rec");msg.textContent="";stars.textContent="";if(m==="listen")listen();else if(m==="rec"){document.getElementById("play").hidden=false;document.getElementById("say").hidden=true;msg.textContent="دوس على حرف وقول صوته بصوتك";draw(LET)}else{document.getElementById("play").hidden=false;document.getElementById("say").hidden=false;score=0;round()}}
-t1.onclick=()=>set("listen");t2.onclick=()=>set("play");t3.onclick=()=>set("rec");
+t1.onclick=()=>set("listen");t2.onclick=()=>set("play");t3.onclick=()=>set("rec");t4.onclick=exportRec;
 document.getElementById("say").onclick=()=>speak(target);
 set("listen");
 </script>
