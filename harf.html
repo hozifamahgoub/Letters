@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لعبة صوت الحرف</title>
+<meta name="claude:search" content="لعبة تعليمية للأطفال بالعربية. الطفل يسمع صوت الحرف بحركة الفتحة (أَ بَ تَ ثَ جَ حَ خَ) ويختار الحرف الصح من بطاقات كبيرة بدون صور. تشبه ألعاب تعليم الحروف للأطفال."><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dff3ff;--ink:#16324f;--card:#fff;--c1:#ff7a59;--c2:#ffc43d;--c3:#3cc7a0;--c4:#6c8cff;--ok:#2fb35f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10243a;--ink:#eaf4ff;--card:#1b3a58}}
+:root[data-theme="dark"]{--bg:#10243a;--ink:#eaf4ff;--card:#1b3a58}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Noto Naskh Arabic','Traditional Arabic',Tahoma,serif;text-align:center;padding:16px 16px 56px}
+.by{position:fixed;left:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));direction:ltr;font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:.95rem;color:var(--ink);opacity:.8}
+h1{font-size:1.6rem;margin:8px 0}
+.tabs{display:flex;gap:8px;justify-content:center;margin:8px 0 16px}
+.tabs button,.say{font:inherit;font-weight:900;border:0;border-radius:999px;padding:10px 22px;background:var(--card);color:var(--ink);font-size:1.1rem;cursor:pointer}
+.tabs button.on{background:var(--c4);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:420px;margin:0 auto}
+.L{font:inherit;font-weight:900;font-size:4.5rem;line-height:1.5;border:0;border-radius:28px;color:#fff;cursor:pointer;min-height:130px;transition:transform .15s}
+.L:active{transform:scale(.94)}
+.L.shake{animation:sh .4s}
+.L.win{background:var(--ok)!important;transform:scale(1.06)}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.say{background:var(--c2);color:#16324f;font-size:1.5rem;padding:16px 34px;margin:6px 0 18px}
+.msg{min-height:2rem;font-size:1.4rem;font-weight:900}
+.stars{font-size:1.5rem;letter-spacing:2px}
+.note{max-width:420px;margin:22px auto 0;font-size:.85rem;opacity:.75}
+@media (prefers-reduced-motion:reduce){.L,.L.shake{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<h1>لعبة صوت الحرف</h1>
+<div class="tabs"><button id="t1" class="on">اسمع</button><button id="t2">العب</button><button id="t3">🎙️ سجّل صوتك</button></div>
+<div id="play" hidden>
+  <button class="say" id="say">🔊 اسمع الصوت</button>
+  <div class="msg" id="msg"></div>
+  <div class="stars" id="stars"></div>
+</div>
+<div class="grid" id="grid"></div>
+<p class="note">لو مفيش صوت، ارفع صوت الموبايل (وشغّل الجرس مش صامت). الأفضل تسجل صوتك لكل حرف من زرار 🎙️، وبعدها اللعبة تشغل صوتك.</p>
+<div class="by">Mr/ Hozifa Mahgoub</div>
+<script>
+const LET=["أَ","بَ","تَ","ثَ","جَ","حَ","خَ"];
+const COL=["--c1","--c2","--c3","--c4"];
+let mode="listen",target=null,score=0,busy=false;
+const grid=document.getElementById("grid"),msg=document.getElementById("msg"),stars=document.getElementById("stars");
+let rec={};try{rec=JSON.parse(localStorage.getItem("rec")||"{}")}catch(e){}
+function speak(t){if(rec[t]){try{new Audio(rec[t]).play();return}catch(e){}}
+try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=.6;const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith("ar"));if(v)u.voice=v;else msg.textContent="الجهاز مفيهوش صوت عربي. سجّل صوتك من زرار 🎙️";speechSynthesis.speak(u)}catch(e){}}
+async function record(l){msg.textContent="قول الحرف دلوقتي...";try{const s=await navigator.mediaDevices.getUserMedia({audio:true});const r=new MediaRecorder(s),ch=[];r.ondataavailable=e=>ch.push(e.data);r.onstop=()=>{s.getTracks().forEach(t=>t.stop());const f=new FileReader();f.onload=()=>{rec[l]=f.result;try{localStorage.setItem("rec",JSON.stringify(rec))}catch(e){}msg.textContent="اتسجل ✅ وده صوتك:";new Audio(f.result).play()};f.readAsDataURL(new Blob(ch,{type:r.mimeType}))};r.start();setTimeout(()=>r.stop(),1500)}catch(e){msg.textContent="التسجيل مش شغال هنا. جرّب تفتح الرابط في Chrome أو Safari مباشرة."}}
+function color(i){return getComputedStyle(document.documentElement).getPropertyValue(COL[i%4])}
+function draw(list){grid.innerHTML="";list.forEach((l,i)=>{const b=document.createElement("button");b.className="L";b.textContent=l;b.style.background=color(i);b.onclick=()=>pick(l,b);grid.appendChild(b)})}
+function shuffle(a){return a.slice().sort(()=>Math.random()-.5)}
+function listen(){document.getElementById("play").hidden=true;draw(LET)}
+function round(){busy=false;msg.textContent="";const n=score<5?2:3;target=LET[Math.floor(Math.random()*LET.length)];const opts=shuffle([target,...shuffle(LET.filter(x=>x!==target)).slice(0,n-1)]);draw(opts);setTimeout(()=>speak(target),300)}
+function pick(l,b){
+  if(mode==="rec"){record(l);return}
+  if(mode==="listen"){speak(l);return}
+  if(busy)return;
+  if(l===target){busy=true;b.classList.add("win");score++;msg.textContent="برافو! 🎉";stars.textContent="⭐".repeat(Math.min(score,10));setTimeout(round,1300)}
+  else{b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");msg.textContent="جرّب تاني";setTimeout(()=>speak(target),500)}
+}
+function set(m){mode=m;t1.classList.toggle("on",m==="listen");t2.classList.toggle("on",m==="play");t3.classList.toggle("on",m==="rec");msg.textContent="";stars.textContent="";if(m==="listen")listen();else if(m==="rec"){document.getElementById("play").hidden=false;document.getElementById("say").hidden=true;msg.textContent="دوس على حرف وقول صوته بصوتك";draw(LET)}else{document.getElementById("play").hidden=false;document.getElementById("say").hidden=false;score=0;round()}}
+t1.onclick=()=>set("listen");t2.onclick=()=>set("play");t3.onclick=()=>set("rec");
+document.getElementById("say").onclick=()=>speak(target);
+set("listen");
+</script>
+</body>
+</html>
