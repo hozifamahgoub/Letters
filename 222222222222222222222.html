@@ -1,0 +1,53 @@
+<!-- ... existing code ... -->
+        // تخزين التسجيلات الصوتية الخاصة بالمستخدم لكل حرف (محفوظة بشكل دائم في localStorage)
+        const STORAGE_KEY = 'arabic_balloons_custom_audios_v1';
+        let customAudios = {}; // { 'أَ': 'data:audio/webm;base64,...' }
+        let mediaRecorder = null;
+        let recordingChar = null;
+        let audioChunks = [];
+        let activeAudioPlayer = null;
+
+        // تحميل الأصوات المحفوظة مسبقاً عند فتح اللعبة
+        function loadSavedAudios() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    customAudios = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn('Could not load saved audios:', e);
+                customAudios = {};
+            }
+        }
+
+        // حفظ الأصوات بشكل دائم على الجهاز
+        function saveAudiosToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(customAudios));
+            } catch (e) {
+                console.warn('Storage full or blocked:', e);
+                showFeedback('تعذّر حفظ الصوت (الذاكرة ممتلئة)');
+            }
+        }
+
+        // تحميل الأصوات فور تشغيل الصفحة
+        loadSavedAudios();
+<!-- ... existing code ... -->
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        // حفظ الصوت بصيغة Base64 حتى لا يختفي بعد إغلاق الصفحة
+                        customAudios[char] = reader.result;
+                        saveAudiosToStorage();
+                        recordingChar = null;
+                        buildRecordList();
+                        showFeedback(`تم حفظ حرف ${char} ✅`);
+                    };
+                    reader.readAsDataURL(blob);
+                    stream.getTracks().forEach(t => t.stop());
+                };
+
+                mediaRecorder.start();
+                buildRecordList();
+<!-- ... existing code ... -->
